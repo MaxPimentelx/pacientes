@@ -1152,7 +1152,7 @@
   });
 
   // ------------------------------------------------------------------
-  // Minha conta: nome de exibição, senha e (admin) setores
+  // Minha conta: nome de exibição e senha
   // ------------------------------------------------------------------
   const dlgConta = $('#dlg-conta');
   const ehAdmin = () => estado.usuario?.papel === 'admin';
@@ -1160,17 +1160,24 @@
   function abrirConta() {
     const u = estado.usuario || {};
     $('#conta-email').textContent = `${u.email || ''} · ${ehAdmin() ? 'administrador' : 'operador'}`;
-    $('#sec-usuarios').hidden = !ehAdmin();
     $('#form-nome').elements.nome.value = u.nome || '';
     $('#form-alterar-senha').reset();
     $('#form-alterar-senha').hidden = !MODO_ONLINE;
-    $('#sec-setores').hidden = !ehAdmin();
-    $('#sec-hospitais').hidden = !ehAdmin();
-    if (ehAdmin()) renderListasAdmin();
     dlgConta.querySelectorAll('.erro').forEach(e => { e.hidden = true; });
     dlgConta.showModal();
   }
   $('#btn-conta-fechar').addEventListener('click', () => dlgConta.close());
+
+  // Configurações (engrenagem): usuários, setores e hospitais — só administradores
+  const dlgConfig = $('#dlg-config');
+  function abrirConfig() {
+    if (!ehAdmin()) return;
+    renderListasAdmin();
+    dlgConfig.querySelectorAll('.erro').forEach(e => { e.hidden = true; });
+    dlgConfig.showModal();
+  }
+  $('#btn-config').addEventListener('click', abrirConfig);
+  $('#btn-config-fechar').addEventListener('click', () => dlgConfig.close());
 
   $('#form-nome').addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -1334,7 +1341,7 @@
   const PAPEL_ROTULO = { admin: 'Administrador', operador: 'Operador' };
 
   async function abrirUsuarios() {
-    dlgConta.close();
+    dlgConfig.close();
     $('#form-usuario-novo').reset();
     cancelarAprovacao();
     $('#usuario-senha').hidden = true;
@@ -1458,14 +1465,15 @@
   function atualizarAvisoPedidos(n) {
     const b = $('#btn-gerenciar-usuarios');
     b.textContent = n ? `Gerenciar usuários (${n} ${n === 1 ? 'pedido' : 'pedidos'} de acesso)` : 'Gerenciar usuários';
-    $('#btn-meu-nome').classList.toggle('com-pendencia', n > 0);
+    $('#btn-config').classList.toggle('com-pendencia', n > 0);
+    $('#btn-config').title = n ? `Configurações: ${n} ${n === 1 ? 'pedido' : 'pedidos'} de acesso aguardando` : 'Configurações (administrador)';
   }
   async function verificarPedidosDeAcesso() {
     if (!ehAdmin()) return;
     try {
       const n = ((await db.gerenciarUsuarios('listar')).solicitacoes || []).length;
       atualizarAvisoPedidos(n);
-      if (n) toast(`${n} ${n === 1 ? 'pedido' : 'pedidos'} de acesso aguardando. Veja em Minha conta → Gerenciar usuários.`);
+      if (n) toast(`${n} ${n === 1 ? 'pedido' : 'pedidos'} de acesso aguardando. Veja na engrenagem (Configurações) → Gerenciar usuários.`);
     } catch (e) { console.warn('Pedidos de acesso indisponíveis:', e); }
   }
 
@@ -2845,7 +2853,8 @@
     $('#user-email').innerHTML = u.nome
       ? esc(u.nome)
       : `${esc(u.email || '')} · <span class="sem-nome">definir nome</span>`;
-    $('#btn-meu-nome').title = `${u.email || ''} — minha conta (nome, senha${ehAdmin() ? ', usuários, setores, hospitais' : ''})`;
+    $('#btn-meu-nome').title = `${u.email || ''} — minha conta (nome e senha)`;
+    $('#btn-config').hidden = !ehAdmin();
     $('#btn-sair').hidden = !MODO_ONLINE;
   }
 

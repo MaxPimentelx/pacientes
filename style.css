@@ -568,4 +568,7 @@ dialog h2 { margin-bottom: 16px; }
 .login-rodape { margin: 4px 0 0; text-align: center; font-size: .92rem; color: var(--muted, inherit); }
 .armadilha { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .solicitacao-msg { white-space: pre-wrap; }
+.btn-config { display: inline-flex; align-items: center; justify-content: center; padding-inline: 8px; position: relative; }
+.btn-config[hidden] { display: none; }
+#btn-config.com-pendencia::after { content: ""; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #e5534b; }
 #btn-meu-nome.com-pendencia::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5534b; margin-left: 6px; vertical-align: middle; }
